@@ -1,12 +1,13 @@
 class HelloController < ApplicationController
   def index
+    if perf_test_request?
+      # тут эмулируем тормоза
+      sleep 2
+    else
+      # go_to_payment_gateway
+    end
+
     Yabeda.top_shop.index_page_opened.increment
-    # поход в платёжную систему
-    # if perf_test?
-    #   sleep 5
-    # esle
-    #   go_to_payment_gateway
-    # end
     render plain: "Главная страница"
   end
 
@@ -19,5 +20,14 @@ class HelloController < ApplicationController
   def seed_everything
     GenerateEverythingJob.perform_now
     render plain: "Done!"
+  end
+
+  private
+
+  def perf_test_request?
+    # пример: из k6 заголовок X-Perf-Test: 1
+    request.headers["X-Perf-Test"] == "1"
+    # или так, если нужны все варианты написания:
+    # request.headers['HTTP_X_PERF_TEST'] == '1'
   end
 end
